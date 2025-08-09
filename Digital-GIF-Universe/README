@@ -1,0 +1,188 @@
+# ChainGIF Studio 
+
+A decentralized GIF creation platform built on the Stacks blockchain, enabling users to create, manage, and share animated GIF NFTs with full ownership and social engagement features.
+
+##  Features
+
+### Core Functionality
+- **GIF NFT Creation**: Mint animated GIF NFTs with custom frame sequences and timing
+- **Decentralized Storage**: Store animation metadata on-chain with decentralized frame storage
+- **Social Interactions**: Like and engage with community-created animations
+- **User Profiles**: Create and manage creator profiles with unique usernames
+- **Visibility Controls**: Set animations as public or private
+
+### Advanced Features
+- **Creator Monetization**: Platform fee system with creator revenue sharing
+- **Social Metrics**: Track likes, views, and engagement statistics
+- **Portfolio Management**: Manage personal animation collections
+- **Category System**: Organize animations with custom tags
+- **Platform Administration**: Owner controls for fee adjustment and platform management
+
+##  Contract Specifications
+### Animation Parameters
+- **Maximum Frames**: 100 per animation
+- **Frame Timing**: 50ms - 5000ms delay between frames
+- **Canvas Size**: 1x1 to 2048x2048 pixels
+- **Animation Title**: Up to 64 characters
+- **Description**: Up to 256 characters
+- **Category Tags**: Up to 10 tags, 32 characters each
+
+### Platform Limits
+- **User Animations**: Up to 1000 animations per creator
+- **Animation Likes**: Up to 1000 likes per animation
+- **Username Length**: Up to 32 characters
+- **Creation Fee**: Default 1 STX (configurable by admin)
+
+##  Getting Started
+### Prerequisites
+- Stacks wallet (Hiro Wallet, Xverse, etc.)
+- STX tokens for transaction fees and creation costs
+- Clarinet for local development and testing
+
+### Installation
+
+1. **Clone the repository**
+```bash
+git clone https://github.com/your-username/chaingif-studio.git
+cd chaingif-studio
+```
+
+2. **Install Clarinet**
+```bash
+# Install Clarinet CLI
+curl -L https://github.com/hirosystems/clarinet/releases/latest/download/clarinet-linux-x64.tar.gz | tar xz
+sudo mv clarinet /usr/local/bin/
+```
+
+3. **Initialize and test the contract**
+```bash
+clarinet check
+clarinet test
+```
+
+##  Usage Guide
+### Creating Your First GIF NFT
+
+```clarity
+;; Example: Mint a simple 2-frame animation
+(contract-call? .chaingif-studio mint-animated-gif-nft
+  "My First GIF"                          ;; title
+  "A simple animated creation"            ;; description
+  (list "frame1.png" "frame2.png")       ;; frame URLs
+  u500                                   ;; 500ms delay between frames
+  u256                                   ;; 256px width
+  u256                                   ;; 256px height
+  true                                   ;; public visibility
+  (list "art" "animation")               ;; category tags
+)
+```
+
+### Setting Up Your Profile
+
+```clarity
+;; Create a unique username
+(contract-call? .chaingif-studio establish-creator-profile "your-username")
+```
+
+### Engaging with Content
+
+```clarity
+;; Like an animation
+(contract-call? .chaingif-studio express-appreciation-for-animation u1)
+
+;; View an animation (increments view counter)
+(contract-call? .chaingif-studio increment-animation-view-counter u1)
+```
+
+### Managing Your Animations
+
+```clarity
+;; Change visibility settings
+(contract-call? .chaingif-studio modify-animation-visibility-settings u1 false)
+```
+
+##  Contract Functions
+### Public Functions
+
+#### Animation Management
+- `mint-animated-gif-nft`: Create a new animated GIF NFT
+- `modify-animation-visibility-settings`: Change public/private status
+- `increment-animation-view-counter`: Track animation views
+
+#### Social Features
+- `express-appreciation-for-animation`: Like an animation
+- `establish-creator-profile`: Set up user profile with username
+
+#### Admin Functions (Owner Only)
+- `adjust-platform-creation-fee`: Modify creation cost
+- `toggle-platform-operational-state`: Pause/unpause platform
+- `withdraw-accumulated-platform-fees`: Withdraw platform revenue
+
+### Read-Only Functions
+#### Data Retrieval
+- `retrieve-animation-metadata`: Get animation details
+- `retrieve-animation-social-metrics`: Get like counts and user lists
+- `retrieve-creator-animation-portfolio`: Get user's animation list
+- `retrieve-user-profile-information`: Get user profile data
+
+#### Status Checks
+- `check-animation-existence`: Verify animation exists
+- `verify-username-availability`: Check if username is available
+- `verify-user-appreciation-status`: Check if user liked an animation
+- `get-current-creation-fee-amount`: Get current creation cost
+- `check-platform-operational-status`: Get platform status
+
+##  Data Structures
+### Animation Registry
+```clarity
+{
+  original-creator: principal,
+  animation-title: (string-ascii 64),
+  animation-description: (string-ascii 256),
+  frame-sequence: (list 100 (string-ascii 128)),
+  frame-timing-delay: uint,
+  canvas-width: uint,
+  canvas-height: uint,
+  creation-block-height: uint,
+  public-visibility: bool,
+  category-tags: (list 10 (string-ascii 32)),
+  total-view-count: uint
+}
+```
+
+### User Profile
+```clarity
+{
+  display-username: (string-ascii 32),
+  total-animations-created: uint,
+  cumulative-likes-received: uint,
+  account-creation-height: uint,
+  profile-verified: bool
+}
+```
+
+### Social Metrics
+```clarity
+{
+  total-like-count: uint,
+  user-addresses-who-liked: (list 1000 principal)
+}
+```
+
+##  Error Codes
+
+| Code | Constant | Description |
+|------|----------|-------------|
+| 100 | ERR-OWNER-ONLY-ACCESS | Only contract owner can perform this action |
+| 101 | ERR-ANIMATION-NOT-FOUND | Animation ID does not exist |
+| 102 | ERR-UNAUTHORIZED-ACCESS | User lacks permission for this action |
+| 103 | ERR-DUPLICATE-ENTRY-EXISTS | Duplicate entry detected |
+| 104 | ERR-INVALID-INPUT-PARAMETERS | Invalid input parameters provided |
+| 105 | ERR-INSUFFICIENT-PAYMENT-FUNDS | Insufficient STX for operation |
+| 106 | ERR-CONTRACT-CURRENTLY-PAUSED | Platform is currently paused |
+| 107 | ERR-ALREADY-LIKED-ANIMATION | User already liked this animation |
+| 108 | ERR-PRIVATE-ANIMATION-ACCESS | Animation is private |
+| 109 | ERR-INVALID-FRAME-COUNT | Invalid number of frames |
+| 110 | ERR-INVALID-DIMENSIONS-RANGE | Invalid animation dimensions |
+| 111 | ERR-INVALID-TIMING-PARAMETERS | Invalid frame timing |
+| 112 | ERR-USERNAME-ALREADY-TAKEN | Username is already registered |
